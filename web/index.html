@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>OrbitJar — Tabungan Bersama on Stellar</title>
+<meta name="description" content="Goal-based group savings jars (arisan / tabungan bersama) on Stellar testnet, powered by a Soroban smart contract. Transparent, automatic, no treasurer holding the cash." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='34' fill='none' stroke='%23f5b942' stroke-width='7'/%3E%3Ccircle cx='50' cy='50' r='15' fill='%232dd4bf'/%3E%3Ccircle cx='84' cy='50' r='8' fill='%23f5b942'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#" aria-label="OrbitJar home">
+    <svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="34" fill="none" stroke="currentColor" stroke-width="6" opacity=".55"/>
+      <circle cx="50" cy="50" r="15" fill="#2dd4bf"/>
+      <circle cx="84" cy="50" r="8" fill="#f5b942"/>
+    </svg>
+    <span>Orbit<em>Jar</em></span>
+  </a>
+  <div class="topbar-actions">
+    <span id="networkBadge" class="badge badge-testnet">Stellar Testnet</span>
+    <button id="walletBtn" class="btn btn-primary" type="button">Connect wallet</button>
+  </div>
+</header>
+
+<div id="modeBanner" class="mode-banner" hidden></div>
+
+<main>
+  <section class="hero">
+    <p class="eyebrow">Arisan &middot; Tabungan bersama &middot; Gotong royong</p>
+    <h1>Save together,<br />without trusting one person with the cash.</h1>
+    <p class="lede">
+      In Indonesia, millions of families, neighbourhoods (<em>RT/RW</em>), office teams and
+      communities save together through <strong>arisan</strong> and <strong>tabungan bersama</strong> —
+      but one treasurer holds all the money, in a notebook nobody else can audit.
+      OrbitJar puts the jar on Stellar: every contribution is public, the goal and deadline
+      are locked in a Soroban contract, and payout or refunds happen by rule — not by trust.
+    </p>
+    <div class="hero-cta">
+      <a class="btn btn-primary btn-lg" href="#create">Start a jar</a>
+      <a class="btn btn-ghost btn-lg" href="#jars">Browse jars</a>
+    </div>
+    <ul class="hero-points">
+      <li><strong>Transparent</strong> — anyone can verify the jar balance on-chain</li>
+      <li><strong>Automatic</strong> — goal reached: beneficiary releases. Deadline missed: everyone is refunded</li>
+      <li><strong>Phone-first</strong> — no app install, works from a mobile browser</li>
+    </ul>
+  </section>
+
+  <section id="walletPanel" class="card wallet-panel" hidden>
+    <div>
+      <h2>Your wallet</h2>
+      <p class="mono break" id="walletAddress">—</p>
+      <p class="muted" id="walletMeta">—</p>
+    </div>
+    <div class="wallet-actions">
+      <button id="fundBtn" class="btn btn-ghost" type="button">Get testnet XLM (Friendbot)</button>
+      <button id="disconnectBtn" class="btn btn-ghost" type="button">Disconnect</button>
+    </div>
+  </section>
+
+  <section id="jars" class="section">
+    <div class="section-head">
+      <h2>Savings jars</h2>
+      <button id="refreshBtn" class="btn btn-ghost btn-sm" type="button">Refresh</button>
+    </div>
+    <p id="jarsStatus" class="muted" role="status">Loading jars…</p>
+    <div id="jarGrid" class="jar-grid"></div>
+  </section>
+
+  <section id="create" class="section">
+    <div class="card">
+      <h2>Start a jar</h2>
+      <p class="muted">Name the shared goal — qurban, mudik lebaran, a neighbourhood tent,
+        a class trip — set the target and deadline. Friends contribute XLM; the contract
+        holds it until the goal is met or the deadline passes.</p>
+      <form id="createForm" novalidate>
+        <label>
+          Jar name
+          <input id="jarName" name="name" type="text" maxlength="60" required
+                 placeholder="e.g. Arisan RT 04 — Tenda &amp; Sound System" autocomplete="off" />
+        </label>
+        <label>
+          Beneficiary address <span class="muted">(optional — defaults to your wallet)</span>
+          <input id="jarBeneficiary" name="beneficiary" type="text" maxlength="56" spellcheck="false"
+                 placeholder="G… who receives the jar when the goal is reached" autocomplete="off" />
+        </label>
+        <div class="form-row">
+          <label>
+            Goal (XLM)
+            <input id="jarGoal" name="goal" type="number" min="1" step="any" required placeholder="500" inputmode="decimal" />
+          </label>
+          <label>
+            Deadline
+            <input id="jarDeadline" name="deadline" type="date" required />
+          </label>
+        </div>
+        <button class="btn btn-primary btn-lg btn-block" type="submit">Create jar</button>
+        <p class="form-hint muted">Creating a jar needs a connected wallet (Freighter or the one-tap demo wallet).</p>
+      </form>
+    </div>
+  </section>
+
+  <section class="section how">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><strong>Create</strong><span>A jar with a goal and deadline is written to the Soroban contract.</span></li>
+      <li><strong>Contribute</strong><span>Anyone chips in XLM. Every deposit is a public Stellar transaction.</span></li>
+      <li><strong>Goal reached</strong><span>The beneficiary releases the full jar. No treasurer, no notebook.</span></li>
+      <li><strong>Deadline missed</strong><span>Anyone can trigger a full refund to every contributor, by contract rule.</span></li>
+    </ol>
+  </section>
+</main>
+
+<footer>
+  <p>OrbitJar — built for Stellar Hacks: Full Orbit. Testnet only; demo keys never hold real funds.</p>
+  <p class="muted" id="contractLine"></p>
+</footer>
+
+<!-- Contribute dialog -->
+<div id="contributeOverlay" class="overlay" hidden>
+  <div class="dialog card" role="dialog" aria-modal="true" aria-labelledby="contributeTitle">
+    <button class="dialog-close" id="contributeClose" type="button" aria-label="Close">×</button>
+    <h2 id="contributeTitle">Contribute</h2>
+    <p class="muted" id="contributeJarMeta">—</p>
+    <form id="contributeForm" novalidate>
+      <label>
+        Amount (XLM)
+        <input id="contributeAmount" type="number" min="0.1" step="any" required placeholder="25" inputmode="decimal" />
+      </label>
+      <div class="quick-amounts" role="group" aria-label="Quick amounts">
+        <button type="button" data-amount="5">5</button>
+        <button type="button" data-amount="10">10</button>
+        <button type="button" data-amount="25">25</button>
+        <button type="button" data-amount="50">50</button>
+        <button type="button" data-amount="100">100</button>
+      </div>
+      <button class="btn btn-primary btn-lg btn-block" type="submit">Contribute XLM</button>
+    </form>
+  </div>
+</div>
+
+<!-- Wallet picker dialog -->
+<div id="walletOverlay" class="overlay" hidden>
+  <div class="dialog card" role="dialog" aria-modal="true" aria-labelledby="walletTitle">
+    <button class="dialog-close" id="walletClose" type="button" aria-label="Close">×</button>
+    <h2 id="walletTitle">Connect a wallet</h2>
+    <button id="freighterBtn" class="btn btn-primary btn-lg btn-block" type="button">Connect Freighter</button>
+    <p class="muted center">— or, no extension needed —</p>
+    <button id="demoWalletBtn" class="btn btn-ghost btn-lg btn-block" type="button">Use one-tap demo wallet</button>
+    <p class="form-hint muted">The demo wallet is a testnet keypair generated in your browser and
+      funded by Friendbot. It is stored only in this browser's local storage and must never
+      receive real funds.</p>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="config.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
